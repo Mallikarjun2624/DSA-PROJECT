@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Items, Search &amp; Sort — CampusFind{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Lost &amp; Found Records</h1>
+    <p class="muted">Managed via Singly Linked List (F1) &bull; {{ total_active }} active records in memory.</p>
+  </div>
+  <a href="{{ url_for('report') }}" class="btn btn-primary">+ Report Item</a>
+</div>
+
+<section class="control-grid">
+  <form method="get" action="{{ url_for('items') }}" class="card control-card">
+    <h3>Linear Search (F2) &mdash; <code>O(n)</code></h3>
+    <div class="form-row">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search partial name or category..." />
+      <select name="field">
+        <option value="name" {% if field == 'name' %}selected{% endif %}>Name</option>
+        <option value="category" {% if field == 'category' %}selected{% endif %}>Category</option>
+        <option value="all" {% if field == 'all' %}selected{% endif %}>Both</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+
+  <form method="get" action="{{ url_for('items') }}" class="card control-card">
+    <h3>Hash Table Exact Lookup (F2) &mdash; <code>O(1) avg</code></h3>
+    <div class="form-row">
+      <input type="text" name="lookup" value="{{ lookup_key }}" placeholder="Exact ID (LST-1001) or name..." />
+      <select name="lookup_mode">
+        <option value="id" {% if lookup_mode == 'id' %}selected{% endif %}>By ID</option>
+        <option value="name" {% if lookup_mode == 'name' %}selected{% endif %}>Normalized Name</option>
+      </select>
+      <button type="submit" class="btn btn-secondary">Lookup</button>
+    </div>
+  </form>
+
+  <form method="get" action="{{ url_for('items') }}" class="card control-card">
+    <h3>Compare Sort Algorithms (F3) &mdash; <code>O(n&sup2;)</code></h3>
+    <div class="form-row">
+      {% if query %}<input type="hidden" name="q" value="{{ query }}" /><input type="hidden" name="field" value="{{ field }}" />{% endif %}
+      <select name="sort_by">
+        <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Sort by Name</option>
+        <option value="date" {% if sort_by == 'date' %}selected{% endif %}>Sort by Date</option>
+      </select>
+      <select name="order">
+        <option value="asc" {% if sort_order == 'asc' %}selected{% endif %}>Ascending</option>
+        <option value="desc" {% if sort_order == 'desc' %}selected{% endif %}>Descending</option>
+      </select>
+      <button type="submit" class="btn btn-secondary">Bubble vs Insertion</button>
+    </div>
+  </form>
+</section>
+
+{% if search_metrics %}
+<div class="metrics-bar">
+  <strong>Linear Search:</strong> {{ search_metrics.matches_found }} match(es) &bull;
+  {{ search_metrics.comparisons }} comparisons &bull;
+  {{ search_metrics.time_ms }} ms &bull;
+  Complexity: <code>{{ search_metrics.time_complexity }}</code>
+  <a href="{{ url_for('items') }}" class="link-sm">Reset</a>
+</div>
+{% endif %}
+
+{% if hash_metrics %}
+<div class="metrics-bar">
+  <strong>Hash Table Lookup:</strong> {{ hash_metrics.matches_found }} match(es) &bull;
+  Bucket #{{ hash_metrics.bucket_index }} &bull;
+  {{ hash_metrics.comparisons }} comparison(s) &bull;
+  Load factor: {{ hash_metrics.load_factor }} &bull;
+  Collisions: {{ hash_metrics.collisions }}
+  <a href="{{ url_for('items') }}" class="link-sm">Reset</a>
+</div>
+{% endif %}
+
+{% if sort_comparison %}
+<div class="card sort-compare">
+  <h3>Sorting Comparison (n = {{ sort_comparison.bubble.input_size }}, sorted by {{ sort_comparison.sort_by }} {{ sort_comparison.order }})</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Algorithm</th><th>Comparisons</th><th>Swaps / Shifts</th><th>Execution Time</th><th>Identical Output?</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Bubble Sort (early exit)</strong></td>
+          <td>{{ sort_comparison.bubble.comparisons }}</td>
+          <td>{{ sort_comparison.bubble.swaps }}</td>
+          <td>{{ sort_comparison.bubble.time_ms }} ms</td>
+          <td rowspan="2">{{ "Yes ✓" if sort_comparison.identical else "No" }}</td>
+        </tr>
+        <tr>
+          <td><strong>Insertion Sort</strong></td>
+          <td>{{ sort_comparison.insertion.comparisons }}</td>
+          <td>{{ sort_comparison.insertion.swaps }}</td>
+          <td>{{ sort_comparison.insertion.time_ms }} ms</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="filter-pills">
+  <a href="{{ url_for('items') }}" class="pill {% if not filter_type %}active{% endif %}">All</a>
+  <a href="{{ url_for('items', type='lost') }}" class="pill {% if filter_type == 'lost' %}active{% endif %}">Lost</a>
+  <a href="{{ url_for('items', type='found') }}" class="pill {% if filter_type == 'found' %}active{% endif %}">Found</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Item Name</th><th>Category</th><th>Location</th><th>Date</th><th>Type</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><code>{{ item.item_id }}</code></td>
+          <td><strong>{{ item.name }}</strong><br><small class="muted">{{ item.description }}</small></td>
+          <td>{{ item.category }}</td>
+          <td>{{ item.location }}</td>
+          <td>{{ item.date }}</td>
+          <td><span class="badge badge-{{ item.report_type }}">{{ item.report_type }}</span></td>
+          <td><span class="badge badge-{{ item.status }}">{{ item.status }}</span></td>
+          <td class="actions-cell">
+            <a href="{{ url_for('edit_item', item_id=item.item_id) }}" class="btn btn-xs">Edit</a>
+            {% if item.report_type == 'lost' %}
+              <a href="{{ url_for('matches', item_id=item.item_id) }}" class="btn btn-xs btn-outline">Matches</a>
+            {% endif %}
+            <form method="post" action="{{ url_for('delete_item', item_id=item.item_id) }}" style="display:inline;" onsubmit="return confirm('Delete {{ item.item_id }}? You can restore it from the Undo Stack.');">
+              <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty-cell">No matching records found. Try another query or reset filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

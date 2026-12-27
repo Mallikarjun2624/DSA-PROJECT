@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Claims Queue — CampusFind{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Claim Verification Queue (F5 &mdash; FIFO)</h1>
+    <p class="muted">Pending requests are processed strictly in First-In, First-Out order using a custom Linked Queue.</p>
+  </div>
+</div>
+
+<section class="two-col">
+  <div class="card">
+    <h2>Submit a Claim Request</h2>
+    <form method="post" action="{{ url_for('claims') }}" class="stacked-form">
+      <div class="form-group">
+        <label for="item_id">Found Item *</label>
+        <select id="item_id" name="item_id" required>
+          {% for item in found_items %}
+            <option value="{{ item.item_id }}">{{ item.item_id }} &mdash; {{ item.name }} ({{ item.location }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="claimant_alias">Your Alias / Roll Token *</label>
+        <input id="claimant_alias" name="claimant_alias" type="text" required placeholder="e.g., Student-X12 (avoid real PII)" />
+      </div>
+      <div class="form-group">
+        <label for="proof_note">Verification / Proof Details *</label>
+        <textarea id="proof_note" name="proof_note" rows="3" required placeholder="Describe unique marks, stickers, serial tail, or contents..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Enqueue Claim (FIFO)</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Private Reviewer Portal</h2>
+      {% if is_reviewer %}
+        <form method="post" action="{{ url_for('reviewer_logout') }}">
+          <button type="submit" class="btn btn-xs btn-secondary">Sign Out</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if not is_reviewer %}
+      <p class="muted">Only an authorized campus reviewer can dequeue, approve, or reject claims.</p>
+      <form method="post" action="{{ url_for('reviewer_login') }}" class="inline-form">
+        <input type="password" name="passcode" required placeholder="Enter reviewer passcode" />
+        <button type="submit" class="btn btn-primary">Unlock</button>
+      </form>
+      <p class="hint">Configured via <code>REVIEWER_PASSCODE</code> environment variable.</p>
+    {% elif pending_claims %}
+      <div class="next-claim-box">
+        <span class="badge badge-pending">NEXT IN FIFO QUEUE</span>
+        <h3>{{ pending_claims[0].claim_id }} &mdash; {{ pending_claims[0].item_name }}</h3>
+        <p><strong>Item ID:</strong> <code>{{ pending_claims[0].item_id }}</code> &bull; <strong>Claimant:</strong> {{ pending_claims[0].claimant_alias }}</p>
+        <p><strong>Proof Note:</strong> {{ pending_claims[0].proof_note }}</p>
+        <form method="post" action="{{ url_for('process_claim') }}" class="stacked-form">
+          <input type="text" name="reviewer_note" placeholder="Optional verification note..." />
+          <div class="hero-actions">
+            <button type="submit" name="decision" value="approved" class="btn btn-success">Approve &amp; Mark Returned</button>
+            <button type="submit" name="decision" value="rejected" class="btn btn-danger">Reject Claim</button>
+          </div>
+        </form>
+      </div>
+    {% else %}
+      <p class="muted">Claim queue is empty. No pending requests awaiting verification.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card mt-lg">
+  <h2>Pending FIFO Queue ({{ pending_claims|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>Claim ID</th><th>Item</th><th>Claimant Alias</th><th>Submitted At</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for c in pending_claims %}
+        <tr>
+          <td>#{{ loop.index }}{% if loop.first %} (Front){% endif %}</td>
+          <td><code>{{ c.claim_id }}</code></td>
+          <td>{{ c.item_name }} (<code>{{ c.item_id }}</code>)</td>
+          <td>{{ c.claimant_alias }}</td>
+          <td>{{ c.submitted_at }}</td>
+          <td><span class="badge badge-pending">pending</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-cell">The claim queue is currently empty.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card mt-lg">
+  <h2>Reviewed Claims History ({{ processed_claims|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Claim ID</th><th>Item</th><th>Claimant</th><th>Decision</th><th>Reviewed At</th><th>Note</th></tr></thead>
+      <tbody>
+        {% for c in processed_claims %}
+        <tr>
+          <td><code>{{ c.claim_id }}</code></td>
+          <td>{{ c.item_name }} (<code>{{ c.item_id }}</code>)</td>
+          <td>{{ c.claimant_alias }}</td>
+          <td><span class="badge badge-{{ c.status }}">{{ c.status }}</span></td>
+          <td>{{ c.reviewed_at }}</td>
+          <td>{{ c.reviewer_note or "—" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-cell">No claims reviewed yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

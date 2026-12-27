@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit Item" if item else "Report Item" }} — CampusFind{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ "Edit Record " ~ item.item_id if item else "Report a Lost or Found Item" }}</h1>
+    <p class="muted">Stored in the Singly Linked List (F1), indexed in Hash Tables (F2/F4), and persisted in SQLite.</p>
+  </div>
+</div>
+
+<form method="post" class="card form-card">
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="report_type">Report Type *</label>
+      <select id="report_type" name="report_type" required>
+        <option value="lost" {% if item and item.report_type == 'lost' %}selected{% endif %}>Lost Item</option>
+        <option value="found" {% if item and item.report_type == 'found' %}selected{% endif %}>Found Item</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="category">Category *</label>
+      <select id="category" name="category" required>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if item and item.category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group full-width">
+      <label for="name">Item Name *</label>
+      <input id="name" name="name" type="text" required value="{{ item.name if item else '' }}" placeholder="e.g., Black Hydro Flask, Casio Scientific Calculator" />
+    </div>
+
+    <div class="form-group">
+      <label for="location">Campus Location *</label>
+      <select id="location" name="location" required>
+        {% for loc in locations %}
+          <option value="{{ loc }}" {% if item and item.location == loc %}selected{% endif %}>{{ loc }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="date">Date Lost / Found *</label>
+      <input id="date" name="date" type="date" required value="{{ item.date if item else today }}" />
+    </div>
+
+    {% if item %}
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {% for st in statuses %}
+          <option value="{{ st }}" {% if item.status == st %}selected{% endif %}>{{ st|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    <div class="form-group">
+      <label for="reporter_alias">Reporter Alias (no real PII needed)</label>
+      <input id="reporter_alias" name="reporter_alias" type="text" value="{{ item.reporter_alias if item else 'Campus User' }}" />
+    </div>
+
+    <div class="form-group full-width">
+      <label for="description">Description &amp; Identifying Marks</label>
+      <textarea id="description" name="description" rows="3" placeholder="Color, brand, stickers, distinctive details...">{{ item.description if item else '' }}</textarea>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ "Save Changes" if item else "Submit Report" }}</button>
+    <a href="{{ url_for('items') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

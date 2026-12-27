@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Undo Stack — CampusFind{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Undo Recently Deleted Records (F6 &mdash; LIFO Stack)</h1>
+    <p class="muted">Deleted items are pushed onto a custom Linked Stack. Restoring pops the most recent deletion and re-indexes all hash tables.</p>
+  </div>
+  <form method="post" action="{{ url_for('undo_restore') }}">
+    <button type="submit" class="btn btn-primary" {% if not stack_items %}disabled{% endif %}>
+      &#8634; Undo Last Delete (Pop)
+    </button>
+  </form>
+</div>
+
+<div class="card">
+  {% if stack_items %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Stack Position</th><th>ID</th><th>Item Name</th><th>Category</th><th>Type</th><th>Location</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for item in stack_items %}
+          <tr class="{% if loop.first %}stack-top{% endif %}">
+            <td>{% if loop.first %}<strong>TOP (Next to Restore)</strong>{% else %}Depth {{ loop.index }}{% endif %}</td>
+            <td><code>{{ item.item_id }}</code></td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.category }}</td>
+            <td><span class="badge badge-{{ item.report_type }}">{{ item.report_type }}</span></td>
+            <td>{{ item.location }}</td>
+            <td>{{ item.date }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>Undo stack is empty</h3>
+      <p class="muted">Delete an item from the <a href="{{ url_for('items') }}">Items page</a> to see LIFO push/pop restoration in action.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

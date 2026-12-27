@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CampusFind{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">DSA-Powered Campus Lost &amp; Found</p>
+    <h1>Find lost belongings faster with custom data structures.</h1>
+    <p class="lead">
+      Every record, exact lookup, match suggestion, claim queue, and undo operation in CampusFind
+      runs on from-scratch Linked Lists, Hash Tables, Queues, and Stacks synced with SQLite.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('report') }}" class="btn btn-primary">Report Lost / Found</a>
+      <a href="{{ url_for('items') }}" class="btn btn-secondary">Search &amp; Sort Records</a>
+    </div>
+  </div>
+  <div class="dsa-panel">
+    <h3>Live DSA Engine Status</h3>
+    <div class="dsa-stat-row"><span>Linked List (F1 Active)</span><strong>{{ stats.dsa_stats.linked_list.size }} nodes</strong></div>
+    <div class="dsa-stat-row"><span>ID Hash Table (F2)</span><strong>{{ stats.dsa_stats.id_hash.collisions }} collisions</strong></div>
+    <div class="dsa-stat-row"><span>Category Hash (F4)</span><strong>{{ stats.dsa_stats.category_hash.used_buckets }} buckets</strong></div>
+    <div class="dsa-stat-row"><span>Claim Queue (F5 FIFO)</span><strong>{{ stats.pending_claims }} pending</strong></div>
+    <div class="dsa-stat-row"><span>Undo Stack (F6 LIFO)</span><strong>{{ stats.deleted_stack_size }} deleted</strong></div>
+  </div>
+</section>
+
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-label">Total Active Items</span>
+    <span class="kpi-value">{{ stats.total_items }}</span>
+  </div>
+  <div class="kpi-card lost">
+    <span class="kpi-label">Lost Reports</span>
+    <span class="kpi-value">{{ stats.lost_count }}</span>
+  </div>
+  <div class="kpi-card found">
+    <span class="kpi-label">Found Reports</span>
+    <span class="kpi-value">{{ stats.found_count }}</span>
+  </div>
+  <div class="kpi-card returned">
+    <span class="kpi-label">Returned Items</span>
+    <span class="kpi-value">{{ stats.returned_count }}</span>
+  </div>
+</section>
+
+<section class="two-col">
+  <div class="card">
+    <div class="card-head">
+      <h2>Recent Reports</h2>
+      <a href="{{ url_for('items') }}" class="link-sm">View all &rarr;</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Item</th><th>Type</th><th>Location</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for item in recent_items %}
+          <tr>
+            <td><code>{{ item.item_id }}</code></td>
+            <td>{{ item.name }}</td>
+            <td><span class="badge badge-{{ item.report_type }}">{{ item.report_type }}</span></td>
+            <td>{{ item.location }}</td>
+            <td>{{ item.date }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Top Potential Matches</h2>
+      <a href="{{ url_for('matches') }}" class="link-sm">Explore all &rarr;</a>
+    </div>
+    {% if top_matches %}
+      <ul class="match-preview-list">
+        {% for m in top_matches %}
+        <li>
+          <div class="match-preview-top">
+            <strong>{{ m.lost_item.name }}</strong>
+            <span class="badge badge-score">{{ m.score }}%</span>
+          </div>
+          <p class="muted">{{ m.lost_item.location }} &rarr; Found: <code>{{ m.found_item.item_id }}</code> ({{ m.found_item.date }})</p>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No match suggestions right now.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

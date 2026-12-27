@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Potential Matches — CampusFind{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Potential Match Suggestions (F4)</h1>
+    <p class="muted">
+      Category Hash Table: {{ category_stats.used_buckets }} active categories &bull;
+      {{ category_stats.collisions }} collision(s) handled via separate chaining.
+    </p>
+  </div>
+  <form method="get" action="{{ url_for('matches') }}" class="inline-form">
+    <select name="item_id" onchange="this.form.submit()">
+      <option value="">All Lost Items</option>
+      {% for lost in lost_items %}
+        <option value="{{ lost.item_id }}" {% if selected_item and selected_item.item_id == lost.item_id %}selected{% endif %}>
+          {{ lost.item_id }} &mdash; {{ lost.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="alert alert-warning">{{ disclaimer }}</div>
+
+{% if suggestions %}
+  <div class="match-grid">
+    {% for m in suggestions %}
+    <div class="card match-card">
+      <div class="match-header">
+        <span class="badge badge-score">{{ m.score }}% &bull; {{ m.confidence }}</span>
+        <span class="muted">Category Bucket: {{ m.lost_item.category }}</span>
+      </div>
+      <div class="match-pair">
+        <div>
+          <span class="tag-lost">LOST</span>
+          <h4>{{ m.lost_item.name }} (<code>{{ m.lost_item.item_id }}</code>)</h4>
+          <p class="muted">{{ m.lost_item.location }} &bull; {{ m.lost_item.date }}</p>
+        </div>
+        <div class="match-arrow">&harr;</div>
+        <div>
+          <span class="tag-found">FOUND</span>
+          <h4>{{ m.found_item.name }} (<code>{{ m.found_item.item_id }}</code>)</h4>
+          <p class="muted">{{ m.found_item.location }} &bull; {{ m.found_item.date }}</p>
+        </div>
+      </div>
+      <div class="reasons-box">
+        <strong>Why suggested:</strong>
+        <ul>
+          {% for reason in m.reasons %}<li>{{ reason }}</li>{% endfor %}
+        </ul>
+      </div>
+      <div class="match-footer">
+        <a href="{{ url_for('claims') }}" class="btn btn-xs btn-primary">Submit Claim Request</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty-state">
+    <h3>No matching candidates found</h3>
+    <p class="muted">No found items in the same category currently meet the similarity rules for this selection.</p>
+  </div>
+{% endif %}
+{% endblock %}

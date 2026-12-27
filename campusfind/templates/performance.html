@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Performance Comparison — CampusFind{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Performance &amp; Complexity Comparison (F7)</h1>
+    <p class="muted">Measured execution times and comparison counts across synthetic datasets of 50, 100, and 500 records.</p>
+  </div>
+  <a href="{{ url_for('performance') }}" class="btn btn-secondary">&#8635; Re-run Benchmarks</a>
+</div>
+
+<section class="card">
+  <h2>Measured Benchmark Results (Search, Hashing &amp; Sorting)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Input Size (n)</th>
+          <th>Hash Hit (cmp / ms)</th>
+          <th>Linear Hit (cmp / ms)</th>
+          <th>Linear Miss (cmp / ms)</th>
+          <th>Bubble Sort Name (cmp / ms)</th>
+          <th>Insertion Sort Name (cmp / ms)</th>
+          <th>Identical?</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in results.rows %}
+        <tr>
+          <td><strong>{{ row.n }}</strong></td>
+          <td>{{ row.hash_hit_comparisons }} / {{ row.hash_hit_ms }}</td>
+          <td>{{ row.linear_hit_comparisons }} / {{ row.linear_hit_ms }}</td>
+          <td>{{ row.linear_miss_comparisons }} / {{ row.linear_miss_ms }}</td>
+          <td>{{ row.bubble_name_comparisons }} / {{ row.bubble_name_ms }}</td>
+          <td>{{ row.insertion_name_comparisons }} / {{ row.insertion_name_ms }}</td>
+          <td>{{ "Yes ✓" if row.sort_outputs_identical else "No" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="two-col mt-lg">
+  <div class="card">
+    <h2>Live In-Memory Hash Table Health</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Index</th><th>Keys</th><th>Capacity</th><th>Load Factor</th><th>Collisions</th><th>Max Chain</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>ID Index (F2)</td>
+            <td>{{ dsa_stats.id_hash.size }}</td>
+            <td>{{ dsa_stats.id_hash.capacity }}</td>
+            <td>{{ dsa_stats.id_hash.load_factor }}</td>
+            <td>{{ dsa_stats.id_hash.collisions }}</td>
+            <td>{{ dsa_stats.id_hash.max_chain_length }}</td>
+          </tr>
+          <tr>
+            <td>Name Index (F2)</td>
+            <td>{{ dsa_stats.name_hash.size }}</td>
+            <td>{{ dsa_stats.name_hash.capacity }}</td>
+            <td>{{ dsa_stats.name_hash.load_factor }}</td>
+            <td>{{ dsa_stats.name_hash.collisions }}</td>
+            <td>{{ dsa_stats.name_hash.max_chain_length }}</td>
+          </tr>
+          <tr>
+            <td>Category Index (F4)</td>
+            <td>{{ dsa_stats.category_hash.size }}</td>
+            <td>{{ dsa_stats.category_hash.capacity }}</td>
+            <td>{{ dsa_stats.category_hash.load_factor }}</td>
+            <td>{{ dsa_stats.category_hash.collisions }}</td>
+            <td>{{ dsa_stats.category_hash.max_chain_length }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Theoretical Time &amp; Space Complexity</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Operation</th><th>Structure</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th></tr></thead>
+        <tbody>
+          {% for c in results.complexity_summary %}
+          <tr>
+            <td>{{ c.operation }}</td>
+            <td>{{ c.data_structure }}</td>
+            <td><code>{{ c.best }}</code></td>
+            <td><code>{{ c.average }}</code></td>
+            <td><code>{{ c.worst }}</code></td>
+            <td><code>{{ c.space }}</code></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">* Linear search scans all n records to return duplicate matches.</p>
+  </div>
+</section>
+{% endblock %}
