@@ -7,44 +7,51 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-inner">
+  <div class="app-shell">
+    <aside class="sidebar">
       <a href="{{ url_for('index') }}" class="brand">
         <span class="brand-badge">CF</span>
         <span>CampusFind</span>
       </a>
-      <nav class="nav-links">
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav class="nav-links" aria-label="Main navigation">
         <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Dashboard</a>
-        <a href="{{ url_for('items') }}" class="{% if request.endpoint == 'items' %}active{% endif %}">Items</a>
+        <a href="{{ url_for('items') }}" class="{% if request.endpoint in ('items', 'edit_item', 'delete_item') %}active{% endif %}">Items</a>
         <a href="{{ url_for('report') }}" class="{% if request.endpoint == 'report' %}active{% endif %}">Report Item</a>
         <a href="{{ url_for('matches') }}" class="{% if request.endpoint == 'matches' %}active{% endif %}">Matches</a>
-        <a href="{{ url_for('claims') }}" class="{% if request.endpoint == 'claims' %}active{% endif %}">Claims</a>
-        <a href="{{ url_for('undo_page') }}" class="{% if request.endpoint == 'undo_page' %}active{% endif %}">Undo Stack</a>
+        <a href="{{ url_for('claims') }}" class="{% if request.endpoint in ('claims', 'reviewer_login', 'reviewer_logout', 'process_claim') %}active{% endif %}">Claims</a>
+        <a href="{{ url_for('undo_page') }}" class="{% if request.endpoint in ('undo_page', 'undo_restore') %}active{% endif %}">Undo Stack</a>
         <a href="{{ url_for('performance') }}" class="{% if request.endpoint == 'performance' %}active{% endif %}">Performance</a>
       </nav>
-    </div>
-  </header>
+      <div class="sidebar-footer">
+        <strong>DSA Mini-Project</strong>
+        <span>Chanakya University</span>
+      </div>
+    </aside>
 
-  <main class="container main-content">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="flash-stack">
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">{{ message }}</div>
-          {% endfor %}
+    <div class="app-main">
+      <main class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="footer">
+        <div class="container footer-inner">
+          <span>CampusFind &bull; Chanakya University, Bangalore &bull; DSA Mini-Project (V Sem B.Tech., 2026-27)</span>
+          <span>Custom Python DSA: Linked List &bull; Hash Table &bull; Queue &bull; Stack</span>
         </div>
-      {% endif %}
-    {% endwith %}
-
-    {% block content %}{% endblock %}
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>CampusFind &bull; Chanakya University, Bangalore &bull; DSA Mini-Project (V Sem B.Tech., 2026-27)</span>
-      <span>Custom Python DSA: Linked List &bull; Hash Table &bull; Queue &bull; Stack</span>
+      </footer>
     </div>
-  </footer>
+  </div>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
