@@ -400,7 +400,7 @@ code {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 560px) {
   .app-shell { grid-template-columns: 1fr; }
   .sidebar {
     position: static;
