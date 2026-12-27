@@ -396,6 +396,11 @@ code {
 }
 
 @media (max-width: 900px) {
+  .hero, .two-col, .control-grid, .match-grid, .form-grid { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 760px) {
   .app-shell { grid-template-columns: 1fr; }
   .sidebar {
     position: static;
@@ -413,8 +418,6 @@ code {
   }
   .nav-links a { flex: 0 0 auto; }
   .sidebar-footer { display: none; }
-  .hero, .two-col, .control-grid, .match-grid, .form-grid { grid-template-columns: 1fr; }
-  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 560px) {
