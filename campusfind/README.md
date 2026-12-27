@@ -91,7 +91,9 @@ python3 -m unittest discover -s tests -v
 2. On [Render](https://render.com), choose **New → Web Service** (or **Blueprint** using `render.yaml`).
 3. Set build command `pip install -r requirements.txt` and start command `gunicorn app:app`.
 4. Add environment variables `SECRET_KEY` and `REVIEWER_PASSCODE` in the Render dashboard.
-5. **Live URL:** https://behind-navigator-solve-nov.trycloudflare.com
+5. **Live URL:** https://campusfind-dsa-nnqt.onrender.com
+
+The Render free instance spins down after inactivity, so its first request after a pause may take 50 seconds or more. Its filesystem is ephemeral; SQLite records can be lost when the service restarts or redeploys, after which the synthetic demo data is seeded again.
 
 ## Privacy & Academic Notes
 
